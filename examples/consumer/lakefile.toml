@@ -1,0 +1,16 @@
+name = "HilbertPriceConsumer"
+defaultTargets = ["Consumer"]
+
+[leanOptions]
+warningAsError = true
+autoImplicit = false
+
+[[require]]
+name = "HilbertTensorPrices"
+path = "../.."
+
+[[lean_lib]]
+name = "Consumer"
+
+[[lean_lib]]
+name = "AllFieldsConsumer"

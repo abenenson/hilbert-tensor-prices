@@ -1,0 +1,55 @@
+name: Lean CI
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: lean-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: Cold Lake consumer
+    runs-on: ubuntu-24.04
+    timeout-minutes: 360
+    env:
+      LEAN_NUM_THREADS: "2"
+      MATHLIB_NO_CACHE_ON_UPDATE: "1"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v5
+        with:
+          persist-credentials: false
+      - name: Prepare compressed space for Lake
+        shell: bash
+        run: |
+          set -euo pipefail
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq btrfs-progs
+          image="$RUNNER_TEMP/lean-build.btrfs"
+          available=$(df --output=avail -B1 "$RUNNER_TEMP" | tail -1)
+          truncate -s "$(( available - 4 * 1024 ** 3 ))" "$image"
+          mkfs.btrfs -q -d single -m single "$image"
+          lake_dir="$GITHUB_WORKSPACE/examples/consumer/.lake"
+          mkdir -p "$lake_dir"
+          sudo mount -o loop,compress-force=zstd:3 "$image" "$lake_dir"
+          sudo chown "$(id -u):$(id -g)" "$lake_dir"
+          echo "MATHLIB_CACHE_DIR=$lake_dir/mathlib-downloads" >> "$GITHUB_ENV"
+      - name: Prepare pinned dependencies from empty package directories
+        run: python3 scripts/bootstrap.py --workspace examples/consumer
+      - uses: leanprover/lean-action@24581d74d674803a25a81b10b059c5c0cdd344c6 # v1
+        with:
+          lake-package-directory: examples/consumer
+          auto-config: false
+          build: false
+          use-github-cache: false
+          use-mathlib-cache: true
+      - name: Build and audit the library
+        run: bash scripts/check.sh examples/consumer
+      - name: Build the consumer through Lake
+        working-directory: examples/consumer
+        run: lake build Consumer

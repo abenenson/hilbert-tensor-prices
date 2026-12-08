@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: If you use this Lean formalization, please cite the software and the original preprint.
+type: software
+title: Hilbert-space tensor prices in Lean
+version: '1.0.0'
+authors:
+  - family-names: Benenson
+    given-names: Adam
+repository-code: https://github.com/abenenson/hilbert-tensor-prices
+license: Apache-2.0
+references:
+  - type: unpublished
+    title: Euclidean geometry in the asymptotic spectrum of tensors
+    authors:
+      - name: OpenAI
+    year: 2026
+    url: https://github.com/openai/math/blob/3344da59991ed94f9ba711217b29c1d760badfa6/preprints/Euclidean-geometry-in-the-asymptotic-spectrum-of-tensors-November-24-2026/README.md
