@@ -2,4 +2,3 @@
 *.olean
 *.olean.*
 *.ilean
-examples/consumer/lake-manifest.json
